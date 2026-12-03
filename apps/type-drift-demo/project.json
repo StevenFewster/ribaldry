@@ -101,7 +101,8 @@
         }
       ],
       "options": {
-        "typeDriftRuntime": "dist/libs/ngx-type-drift/fesm2022/ribaldry-ngx-type-drift-serve-active.mjs"
+        "typeDriftRuntime": "dist/libs/ngx-type-drift/fesm2022/ribaldry-ngx-type-drift-serve-active.mjs",
+        "port": 4310
       }
     },
     "extract-i18n": {
@@ -127,7 +128,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "type-drift-demo:build",
-        "port": 4200,
+        "port": 4310,
         "staticFilePath": "dist/apps/type-drift-demo/browser",
         "spa": true
       }
