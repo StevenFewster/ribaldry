@@ -1,0 +1,157 @@
+{
+  "name": "type-drift-demo",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/type-drift-demo/src",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "options": {
+        "outputPath": "dist/apps/type-drift-demo",
+        "browser": "apps/type-drift-demo/src/main.ts",
+        "polyfills": [
+          "zone.js"
+        ],
+        "tsConfig": "apps/type-drift-demo/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/type-drift-demo/public"
+          }
+        ],
+        "styles": [
+          "apps/type-drift-demo/src/styles.scss"
+        ]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "8kb",
+              "maximumError": "12kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        },
+        "pages": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "8kb",
+              "maximumError": "12kb"
+            }
+          ],
+          "outputHashing": "all",
+          "outputPath": "dist/apps/type-drift-demo-pages",
+          "tsConfig": "apps/type-drift-demo/tsconfig.pages.json",
+          "baseHref": "/ribaldry/",
+          "fileReplacements": [
+            {
+              "replace": "apps/type-drift-demo/src/app/hosted.ts",
+              "with": "apps/type-drift-demo/pages/hosted.ts"
+            }
+          ],
+          "allowedCommonJsDependencies": [
+            "ajv"
+          ]
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@ribaldry/ngx-type-drift:dev-server",
+      "configurations": {
+        "production": {
+          "buildTarget": "type-drift-demo:build:production"
+        },
+        "development": {
+          "buildTarget": "type-drift-demo:build:development"
+        }
+      },
+      "defaultConfiguration": "development",
+      "dependsOn": [
+        {
+          "projects": [
+            "ngx-type-drift"
+          ],
+          "target": "build"
+        }
+      ],
+      "options": {
+        "typeDriftRuntime": "dist/libs/ngx-type-drift/fesm2022/ribaldry-ngx-type-drift-serve-active.mjs"
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular/build:extract-i18n",
+      "options": {
+        "buildTarget": "type-drift-demo:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/vite:test",
+      "outputs": [
+        "{options.reportsDirectory}"
+      ],
+      "options": {
+        "reportsDirectory": "../../coverage/apps/type-drift-demo"
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "type-drift-demo:build",
+        "port": 4200,
+        "staticFilePath": "dist/apps/type-drift-demo/browser",
+        "spa": true
+      }
+    },
+    "build-pages": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "projects": [
+            "ngx-type-drift"
+          ],
+          "target": "build"
+        }
+      ],
+      "outputs": [
+        "{workspaceRoot}/dist/apps/type-drift-demo-pages"
+      ],
+      "options": {
+        "parallel": false,
+        "commands": [
+          "nx run type-drift-demo:build:pages",
+          "node apps/type-drift-demo/pages/generate-config.mjs apps/type-drift-demo/.typedriftrc.json dist/apps/type-drift-demo-pages/browser/type-drift-config.json"
+        ]
+      }
+    }
+  }
+}

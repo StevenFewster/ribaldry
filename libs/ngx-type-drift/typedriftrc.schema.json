@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://unpkg.com/@ribaldry/ngx-type-drift/typedriftrc.schema.json",
+  "title": ".typedriftrc.json",
+  "description": "ngx-type-drift configuration. Compares HTTP and WebSocket payloads against TypeScript types during ng serve.",
+  "type": "object",
+  "definitions": {
+    "urlPattern": {
+      "description": "Glob (`*` one segment, `**` any, `:param` one segment) or { regex, flags }. Patterns starting with `/` also match the path of absolute URLs. The query string is ignored unless the pattern contains `?`.",
+      "oneOf": [
+        { "type": "string", "examples": ["/api/users/:id", "https://api.example.com/**"] },
+        {
+          "type": "object",
+          "properties": {
+            "regex": { "type": "string" },
+            "flags": { "type": "string" }
+          },
+          "required": ["regex"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "method": {
+      "type": "string",
+      "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+    },
+    "typeRef": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Exported type/interface/enum/class name. Append [] for arrays, e.g. Post[]."
+        },
+        "from": {
+          "type": "string",
+          "description": "File exporting the type, relative to this config file."
+        }
+      },
+      "required": ["type", "from"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "enabled": { "type": "boolean", "default": true },
+    "tsconfig": {
+      "type": "string",
+      "description": "tsconfig used to resolve types, relative to this file."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["boolean", "errors"],
+      "default": "errors",
+      "description": "boolean: report pass/fail only. errors: include every mismatch."
+    },
+    "strict": {
+      "type": "boolean",
+      "default": false,
+      "description": "Treat properties that are not declared on the type as errors."
+    },
+    "reportToTerminal": {
+      "type": "boolean",
+      "default": true,
+      "description": "Also print drift in the terminal running ng serve."
+    },
+    "http": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "url": { "$ref": "#/definitions/urlPattern" },
+          "method": {
+            "description": "Defaults to any method.",
+            "oneOf": [
+              { "$ref": "#/definitions/method" },
+              { "type": "array", "items": { "$ref": "#/definitions/method" } },
+              { "const": "*" }
+            ]
+          },
+          "request": { "$ref": "#/definitions/typeRef", "description": "Validate the request body." },
+          "response": { "$ref": "#/definitions/typeRef", "description": "Validate the response body." },
+          "strict": { "type": "boolean" }
+        },
+        "required": ["url"],
+        "anyOf": [{ "required": ["request"] }, { "required": ["response"] }],
+        "additionalProperties": false
+      }
+    },
+    "ws": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "url": { "$ref": "#/definitions/urlPattern" },
+          "direction": { "type": "string", "enum": ["in", "out", "both"], "default": "both" },
+          "match": {
+            "type": "object",
+            "description": "Only check messages whose top-level properties equal these values.",
+            "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+          },
+          "type": { "type": "string" },
+          "from": { "type": "string" },
+          "strict": { "type": "boolean" }
+        },
+        "required": ["url", "type", "from"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

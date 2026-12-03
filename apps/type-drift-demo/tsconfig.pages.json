@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "paths": {
+      "@ribaldry/ngx-type-drift": ["libs/ngx-type-drift/src/index.ts"],
+      "@ribaldry/ngx-type-drift/serve": ["apps/type-drift-demo/pages/type-drift-hosted.ts"],
+      "@ribaldry/ngx-type-drift/serve-active": ["libs/ngx-type-drift/serve-active/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "pages/**/*.ts"]
+}

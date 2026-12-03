@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "NgxTypeDriftNgAdd",
+  "title": "ngx-type-drift ng-add",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "The application to enable ngx-type-drift in.",
+      "$default": { "$source": "projectName" }
+    },
+    "skipConfig": {
+      "type": "boolean",
+      "default": false,
+      "description": "Do not create .typedriftrc.json."
+    }
+  }
+}

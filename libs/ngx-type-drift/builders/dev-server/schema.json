@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "title": "ngx-type-drift dev-server",
+  "description": "Wraps @angular/build:dev-server and enables ngx-type-drift. Accepts every @angular/build:dev-server option.",
+  "type": "object",
+  "properties": {
+    "buildTarget": {
+      "type": "string",
+      "description": "A build builder target to serve in the format of `project:target[:configuration]`."
+    },
+    "typeDriftConfig": {
+      "type": "string",
+      "description": "Path to .typedriftrc.json relative to the workspace root. Defaults to the project root, then the workspace root."
+    },
+    "typeDriftRuntime": {
+      "type": "string",
+      "description": "Advanced: path to the active runtime (.mjs) relative to the workspace root. Defaults to the runtime shipped with this package."
+    }
+  },
+  "additionalProperties": true
+}

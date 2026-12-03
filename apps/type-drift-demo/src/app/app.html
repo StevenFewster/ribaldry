@@ -1,0 +1,201 @@
+<header class="hero">
+  <div class="hero__inner">
+    <p class="eyebrow">ngx-type-drift · example</p>
+    <h1>Is your API still the shape you typed?</h1>
+    <p class="lede">
+      Every request below goes to the live
+      <a href="https://jsonplaceholder.typicode.com" target="_blank" rel="noopener">JSONPlaceholder</a>
+      API, and the chat messages go to a public WebSocket echo server. During <code>ng serve</code>,
+      ngx-type-drift compares each payload with the TypeScript interface named in
+      <code>.typedriftrc.json</code>. One interface is wrong on purpose.
+    </p>
+
+    @if (hosted) {
+      <p class="banner" data-testid="hosted-banner">
+        <strong>About this hosted copy:</strong> GitHub Pages has no dev-server, so this build bundles the checking
+        runtime on purpose and loads schemas generated at build time. In your app, ngx-type-drift runs only under
+        <code>ng serve</code> and adds nothing to <code>ng build</code>. <a href="#get-started">Get started ↓</a>
+      </p>
+    } @else if (!active) {
+      <p class="banner banner--off" data-testid="inactive-banner">
+        ngx-type-drift is <strong>inactive</strong>: this is an <code>ng build</code> output, so the interceptor
+        list is empty and no checking code was bundled. Run <code>nx serve type-drift-demo</code> to see it work.
+      </p>
+    }
+
+    <div class="controls">
+      <fieldset class="toggle" aria-label="Drift reporter">
+        <legend>Report drift with</legend>
+        <label [class.on]="log.mode() === 'modal'">
+          <input type="radio" name="mode" value="modal" [checked]="log.mode() === 'modal'" (change)="setMode('modal')" />
+          Custom <code>onDrift</code> modal
+        </label>
+        <label [class.on]="log.mode() === 'console'">
+          <input type="radio" name="mode" value="console" [checked]="log.mode() === 'console'" (change)="setMode('console')" />
+          <code>console.error</code>
+        </label>
+      </fieldset>
+      <button type="button" class="btn btn--ghost" (click)="runAll()" data-testid="run-all">Run everything</button>
+    </div>
+    <p class="hint">
+      @if (hosted) {
+        Under <code>ng serve</code>, every drift is also printed in the terminal. Open devtools to see the console
+        reporter here.
+      } @else {
+        Either way, every drift is also printed in the terminal running <code>ng serve</code>.
+      }
+    </p>
+  </div>
+</header>
+
+<main class="grid">
+  @for (s of scenarios; track s.id) {
+    @let st = status(s.id);
+    <article class="card" [attr.data-status]="st" [attr.data-testid]="'scenario-' + s.id">
+      <div class="card__head">
+        <span class="method" [attr.data-method]="s.method">{{ s.method }}</span>
+        <h2>{{ s.label }}</h2>
+        <span class="expect" [class.expect--drift]="s.expect === 'drift'">
+          expected: {{ s.expect === 'pass' ? 'match' : 'drift' }}
+        </span>
+      </div>
+      <p class="url">{{ s.url }}</p>
+      <p class="type">
+        checked against <code>{{ s.type }}</code>
+      </p>
+      <p class="note">{{ s.note }}</p>
+
+      <div class="card__foot">
+        <button type="button" class="btn" (click)="run(s)" [attr.data-testid]="'run-' + s.id">Run</button>
+        <span class="status" data-testid="status">
+          @switch (st) {
+            @case ('idle') { not run yet }
+            @case ('pending') { waiting… }
+            @case ('pass') { ✓ matches }
+            @case ('drift') { ✗ drift detected }
+          }
+        </span>
+      </div>
+
+      @let reports = results()[s.id];
+      @if (reports.length) {
+        <ul class="checks">
+          @for (r of reports; track $index) {
+            <li [class.bad]="!r.ok">
+              <span>{{ r.direction }}</span>
+              <span>{{ r.type }}</span>
+              <span>{{ r.ok ? 'ok' : (r.errors?.length ?? 0) + ' error(s)' }}</span>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (state()[s.id]?.error; as err) {
+        <p class="error">Request failed: {{ err }}</p>
+      }
+      @if (state()[s.id]?.response; as response) {
+        <details>
+          <summary>Response payload</summary>
+          <pre>{{ response | json }}</pre>
+        </details>
+      }
+    </article>
+  }
+</main>
+
+<section class="guide" id="get-started" aria-labelledby="get-started-title">
+  <div class="guide__inner">
+    <p class="eyebrow">Get started</p>
+    <h2 id="get-started-title">Use it in your app</h2>
+    <p class="lede">
+      Requires Angular 20 or 21 with the esbuild <code>application</code> builder (the default since Angular 17).
+    </p>
+
+    <ol class="steps">
+      <li>
+        <h3>Install</h3>
+        <pre><code>ng add &#64;ribaldry/ngx-type-drift</code></pre>
+        <p>
+          This switches your <code>serve</code> target to <code>&#64;ribaldry/ngx-type-drift:dev-server</code> (a thin
+          wrapper that accepts every <code>ng serve</code> option), creates <code>.typedriftrc.json</code>, and adds
+          the providers below to <code>app.config.ts</code>:
+        </p>
+        <pre><code>{{ snippets.appConfig }}</code></pre>
+      </li>
+      <li>
+        <h3>Point URLs at your interfaces</h3>
+        <p>
+          Edit <code>.typedriftrc.json</code> in the project root. Each rule matches a URL (glob, <code>:param</code>
+          or regex) and optional methods, and names an exported type plus the file it lives in. Append
+          <code>[]</code> for arrays.
+        </p>
+        <pre><code>{{ snippets.rc }}</code></pre>
+      </li>
+      <li>
+        <h3>Run <code>ng serve</code></h3>
+        <p>
+          Schemas are generated from your TypeScript on every rebuild. Mismatches appear in the browser console and
+          in the terminal. <code>ng build</code> bundles an empty stub, so nothing reaches production.
+        </p>
+      </li>
+      <li>
+        <h3>Optional: report drift your way</h3>
+        <p>
+          <code>onDrift</code> replaces the default <code>console.error</code>; <code>onCheck</code> sees every check.
+          Both run in an injection context. The modal on this page is built this way.
+        </p>
+        <pre><code>{{ snippets.onDrift }}</code></pre>
+      </li>
+    </ol>
+
+    <p class="links">
+      <a href="https://www.npmjs.com/package/@ribaldry/ngx-type-drift" target="_blank" rel="noopener">npm</a>
+      <a href="https://github.com/StevenFewster/ribaldry/tree/main/libs/ngx-type-drift#readme" target="_blank" rel="noopener">
+        Full docs &amp; WebSocket rules
+      </a>
+      <a href="https://github.com/StevenFewster/ribaldry/tree/main/apps/type-drift-demo" target="_blank" rel="noopener">
+        Source of this page
+      </a>
+    </p>
+  </div>
+</section>
+
+<dialog #dialog class="modal" (cancel)="$event.preventDefault(); dismiss()" data-testid="drift-modal">
+  @if (current(); as r) {
+    <div class="modal__head">
+      <span class="pill">type drift</span>
+      @if (log.queue().length > 1) {
+        <span class="queue">+{{ log.queue().length - 1 }} more</span>
+      }
+    </div>
+    <h3>
+      {{ r.kind === 'http' ? r.method : 'WebSocket' }} {{ r.direction }} does not match
+      <code>{{ r.type }}</code>
+    </h3>
+    <p class="modal__url">{{ r.url }}</p>
+    <p class="modal__from">declared in <code>{{ r.from }}</code> · rule “{{ r.rule }}”</p>
+
+    @if (r.errors?.length) {
+      <table>
+        <thead>
+          <tr><th>path</th><th>problem</th><th>got</th></tr>
+        </thead>
+        <tbody>
+          @for (e of r.errors; track $index) {
+            <tr>
+              <td><code>{{ e.path || '(root)' }}</code></td>
+              <td>{{ e.message }}</td>
+              <td><code>{{ e.actual === undefined ? '—' : (e.actual | json) }}</code></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <p class="modal__foot">
+      This modal comes from the <code>onDrift</code> callback passed to <code>provideTypeDrift()</code> in
+      <code>app.config.ts</code>. It replaces the default <code>console.error</code> reporter.
+    </p>
+    <button type="button" class="btn" (click)="dismiss()" data-testid="dismiss">Got it</button>
+  }
+</dialog>

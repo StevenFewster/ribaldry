@@ -10,11 +10,27 @@
     "importHelpers": true,
     "target": "es2015",
     "module": "esnext",
-    "lib": ["es2020", "dom"],
+    "lib": [
+      "es2020",
+      "dom"
+    ],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
-    "paths": {}
+    "paths": {
+      "@ribaldry/ngx-type-drift": [
+        "libs/ngx-type-drift/src/index.ts"
+      ],
+      "@ribaldry/ngx-type-drift/serve": [
+        "libs/ngx-type-drift/serve/src/index.ts"
+      ],
+      "@ribaldry/ngx-type-drift/serve-active": [
+        "libs/ngx-type-drift/serve-active/src/index.ts"
+      ]
+    }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
 }

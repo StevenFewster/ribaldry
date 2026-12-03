@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/libs/ngx-type-drift",
+  "lib": {
+    "entryFile": "src/index.ts"
+  },
+  "allowedNonPeerDependencies": ["ajv", "ts-json-schema-generator"],
+  "assets": [
+    "README.md",
+    "LICENSE",
+    "typedriftrc.schema.json",
+    "builders/**/*.json",
+    "schematics/**/*.json"
+  ]
+}

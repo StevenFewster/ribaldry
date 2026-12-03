@@ -1,0 +1,50 @@
+{
+  "$schema": "../../libs/ngx-type-drift/typedriftrc.schema.json",
+  "tsconfig": "./tsconfig.app.json",
+  "mode": "errors",
+  "strict": false,
+  "reportToTerminal": true,
+  "http": [
+    {
+      "name": "list posts",
+      "url": "https://jsonplaceholder.typicode.com/posts",
+      "method": "GET",
+      "response": { "type": "Post[]", "from": "src/app/models/post.ts" }
+    },
+    {
+      "name": "get post",
+      "url": "https://jsonplaceholder.typicode.com/posts/:id",
+      "method": "GET",
+      "response": { "type": "Post", "from": "src/app/models/post.ts" }
+    },
+    {
+      "name": "create post",
+      "url": "**/posts",
+      "method": "POST",
+      "request": { "type": "NewPost", "from": "src/app/models/post.ts" },
+      "response": { "type": "Post", "from": "src/app/models/post.ts" }
+    },
+    {
+      "name": "get user",
+      "url": "/users/:id",
+      "method": "GET",
+      "response": { "type": "User", "from": "src/app/models/user.ts" }
+    },
+    {
+      "name": "get todo (deliberately wrong type)",
+      "url": { "regex": "jsonplaceholder\\.typicode\\.com/todos/\\d+$" },
+      "method": "GET",
+      "response": { "type": "Todo", "from": "src/app/models/todo.ts" }
+    }
+  ],
+  "ws": [
+    {
+      "name": "chat",
+      "url": "wss://echo.websocket.org/**",
+      "direction": "both",
+      "match": { "kind": "chat" },
+      "type": "ChatMessage",
+      "from": "src/app/models/chat.ts"
+    }
+  ]
+}

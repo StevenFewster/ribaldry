@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../node_modules/@angular-devkit/architect/src/builders-schema.json",
+  "builders": {
+    "dev-server": {
+      "implementation": "./dev-server/index",
+      "schema": "./dev-server/schema.json",
+      "description": "ng serve with ngx-type-drift enabled. Accepts all @angular/build:dev-server options."
+    }
+  }
+}
