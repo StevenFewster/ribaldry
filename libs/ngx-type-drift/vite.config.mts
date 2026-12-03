@@ -16,6 +16,8 @@ export default defineConfig(() => ({
     name: 'ngx-type-drift',
     watch: false,
     globals: true,
+    // Schema generation builds a TypeScript program; slow CI runners need more than 5s.
+    testTimeout: 30_000,
     environment: 'jsdom',
     include: ['{src,serve,serve-active,builders,schematics}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     setupFiles: ['src/test-setup.ts'],
