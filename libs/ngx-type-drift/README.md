@@ -4,7 +4,7 @@ Catch drift between your API and your TypeScript types **while you develop**.
 
 ngx-type-drift watches HTTP requests and responses (and, optionally, WebSocket messages) during `ng serve`. It compares each payload against the interface you already wrote and reports any mismatch in the browser console and in the `ng serve` terminal.
 
-**[Live demo](https://stevenfewster.github.io/ribaldry/)**: one deliberately wrong interface, a custom modal reporter and WebSocket checks, against a real public API.
+**[Live demo](https://stevenfewster.com/ribaldry/)**: one deliberately wrong interface, a custom modal reporter and WebSocket checks, against a real public API.
 
 ```
 ✗ type drift GET https://api.example.com/todos/1 (200)
